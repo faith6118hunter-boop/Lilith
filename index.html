@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFE600" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LILITH" />
+  <title>LILITH // Midnight Intel &amp; Archive App (v1.0.0)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Oswald:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    :root {
+      --p4-yellow: #FFE600;
+      --p4-black: #111111;
+      --p4-white: #FAFAFA;
+      --p4-red: #E60012;
+      --p4-blue: #0066CC;
+      --p4-green: #009944;
+      --p4-purple: #9900CC;
+      --p4-cyan: #00D2FF;
+      --bg-main: #FFE600;
+      --bg-card: #FFFFFF;
+      --text-main: #111111;
+      --border-main: #111111;
+      --shadow-main: #111111;
+      --avatar-speed: 1;
+    }
+
+    body.midnight-mode {
+      --bg-main: #0D0F14;
+      --bg-card: #161A23;
+      --text-main: #F3F4F6;
+      --border-main: #FFE600;
+      --shadow-main: #FFE600;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .font-p4 {
+      font-family: 'Oswald', 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .p4-box {
+      background-color: var(--bg-card);
+      border: 3px solid var(--border-main);
+      box-shadow: 6px 6px 0px var(--shadow-main);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.35s ease;
+    }
+
+    .p4-btn {
+      border: 3px solid var(--border-main);
+      box-shadow: 4px 4px 0px var(--shadow-main);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .p4-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--shadow-main);
+    }
+
+    .p4-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--shadow-main);
+    }
+
+    .p4-slant {
+      transform: skewX(-10deg);
+    }
+    .p4-slant-inner {
+      transform: skewX(10deg);
+    }
+
+    .tv-bars {
+      height: 10px;
+      background: linear-gradient(
+        90deg,
+        #E60012 0%, #E60012 20%,
+        #0066CC 20%, #0066CC 40%,
+        #009944 40%, #009944 60%,
+        #9900CC 60%, #9900CC 80%,
+        #FFE600 80%, #FFE600 100%
+      );
+      border-bottom: 3px solid #111111;
+    }
+
+    .crt-overlay {
+      pointer-events: none !important;
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.12) 50%);
+      background-size: 100% 4px;
+      opacity: 0.25;
+    }
+
+    body.midnight-mode .crt-overlay {
+      opacity: 0.45;
+    }
+
+    /* Avatar Animations */
+    @keyframes avatarBreathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+    @keyframes avatarBounce {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      35% { transform: translateY(-14px) scaleY(1.05); }
+      70% { transform: translateY(2px) scaleY(0.96); }
+    }
+    @keyframes avatarSway {
+      0%, 100% { transform: rotate(-4deg) translateX(-3px); }
+      50% { transform: rotate(4deg) translateX(3px); }
+    }
+    @keyframes avatarAlert {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-3px, -2px) rotate(-2deg); }
+      40% { transform: translate(3px, 1px) rotate(2deg); }
+      60% { transform: translate(-2px, 2px) rotate(-1deg); }
+      80% { transform: translate(2px, -2px) rotate(1deg); }
+    }
+    @keyframes avatarPokePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.18) rotate(-5deg); }
+      70% { transform: scale(0.94) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .anim-breathe { animation: avatarBreathe calc(2.8s / var(--avatar-speed)) ease-in-out infinite; }
+    .anim-bounce  { animation: avatarBounce  calc(1.3s / var(--avatar-speed)) ease-in-out infinite; }
+    .anim-sway    { animation: avatarSway    calc(2.4s / var(--avatar-speed)) ease-in-out infinite; }
+    .anim-alert   { animation: avatarAlert   calc(0.65s / var(--avatar-speed)) linear infinite; }
+    .anim-idle    { animation: none; }
+    .poke-trigger { animation: avatarPokePop 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+
+    /* Tab Active State */
+    .tab-btn {
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+    body.midnight-mode .tab-btn {
+      background-color: #1F2430;
+      color: #F3F4F6;
+    }
+    .tab-btn.active-tab {
+      background-color: #111111 !important;
+      color: #FFE600 !important;
+      border-color: #FFE600 !important;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #E60012 !important;
+    }
+    body.midnight-mode .tab-btn.active-tab {
+      background-color: #FFE600 !important;
+      color: #111111 !important;
+      border-color: #111111 !important;
+      box-shadow: 6px 6px 0px #00D2FF !important;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active-panel {
+      display: block;
+      animation: panelFadeIn 0.2s ease-out;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="crt-overlay"></div>
+  <div class="tv-bars"></div>
+
+  <!-- PWA Update Notification Banner -->
+  <div id="pwa-update-banner" class="hidden fixed bottom-4 right-4 z-[120] p4-box bg-[#111111] text-[#FFE600] p-4 max-w-sm border-4 border-[#FFE600]">
+    <div class="flex items-start gap-3">
+      <span class="bg-[#E60012] text-white font-p4 text-xs px-2 py-0.5 font-black shrink-0">NEW VER</span>
+      <div class="flex-1">
+        <div class="font-black text-sm">偵測到 LILITH 新版本！</div>
+        <p class="text-xs text-gray-300 mt-1">已準備好最新離線快取與功能更新，點擊立即套用（本地知識庫與設定不會遺失）。</p>
+        <div class="flex gap-2 mt-3">
+          <button type="button" onclick="applyPwaUpdate()" class="p4-btn bg-[#FFE600] text-[#111111] px-3 py-1 text-xs">立即更新重啟</button>
+          <button type="button" onclick="dismissUpdateBanner()" class="p4-btn bg-gray-800 text-white px-2.5 py-1 text-xs">稍後</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & P4 HUD -->
+  <header class="relative z-30 max-w-7xl mx-auto px-4 pt-4 pb-2">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3">
+        <div class="p4-slant bg-[#111111] text-[#FFE600] px-4 py-2 border-3 border-[#FFE600] shadow-[5px_5px_0px_#E60012]">
+          <div class="p4-slant-inner flex items-center gap-2">
+            <span class="font-p4 text-3xl md:text-4xl font-bold tracking-wider">LILITH</span>
+            <span class="bg-[#E60012] text-white text-xs font-black px-2 py-0.5">SYS.P4</span>
+            <span id="app-version-badge" class="bg-[#00D2FF] text-[#111111] font-mono-code text-xs font-black px-1.5 py-0.5">v1.0.0</span>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-black uppercase tracking-widest opacity-80">MIDNIGHT CHANNEL INTEL &amp; ARCHIVE APP</div>
+          <div class="text-sm font-bold">個人網路情報解析與 Aegis 知識庫連動終端</div>
+        </div>
+      </div>
+
+      <!-- Right HUD & App Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Install PWA App Button (Visible when browser supports install prompt) -->
+        <button type="button" id="install-pwa-btn" onclick="triggerPwaInstall()" class="hidden p4-btn bg-[#009944] text-white px-3 py-2 text-xs flex items-center gap-1.5">
+          <span>📲</span>
+          <span>安裝為桌面 / 手機 App</span>
+        </button>
+
+        <!-- Date / Day-Type / Period HUD -->
+        <div class="p4-box px-3.5 py-2 flex items-center gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="hud-date" class="font-p4 text-xl font-bold leading-none">11/30</span>
+              <span id="hud-weekday" class="bg-[#111111] text-[#FFE600] text-xs font-black px-1.5 py-0.5">MON</span>
+              <span id="hud-weather" class="text-sm font-black">☀ 晴朗</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <button type="button" onclick="cycleDayOverride()" title="點擊快速切換日程模式" class="bg-[#0066CC] text-white text-xs font-black px-2 py-0.5 hover:opacity-90 cursor-pointer">
+                <span id="hud-daytype-label">上課日</span>
+              </button>
+              <span id="hud-period-badge" class="bg-[#FFE600] text-[#111111] border border-[#111111] text-xs font-black px-2 py-0.5">
+                日間時段
+              </span>
+            </div>
+          </div>
+
+          <button type="button" onclick="openSettingsModal()" title="日程排程、API Key 與 App 更新設定" class="p4-btn bg-[#0066CC] text-white px-2.5 py-2 text-sm">
+            ⚙
+          </button>
+        </div>
+
+        <!-- SFX Toggle -->
+        <button type="button" id="sfx-toggle-btn" onclick="toggleSfx()" class="p4-btn bg-white text-[#111111] px-3 py-2 text-xs flex items-center gap-1.5">
+          <span id="sfx-icon">🔊</span>
+          <span id="sfx-label">SFX ON</span>
+        </button>
+
+        <!-- Midnight Channel Toggle -->
+        <button type="button" id="channel-toggle-btn" onclick="toggleMidnightChannel()" class="p4-btn bg-[#111111] text-[#FFE600] px-3.5 py-2 text-xs flex items-center gap-1.5">
+          <span>📺</span>
+          <span id="channel-label">進入深夜頻道</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="relative z-20 max-w-7xl mx-auto px-4 py-3 space-y-5">
+
+    <!-- AI Interactive Avatar Status Bar -->
+    <section class="p4-box p-4">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <!-- Left: Interactive Animated Avatar Stage -->
+        <div class="flex items-center gap-4">
+          <div id="avatar-stage" onclick="pokeAvatar()" title="點擊與 Lilith 互動！" class="relative w-24 h-24 md:w-28 md:h-28 shrink-0 bg-[#111111] border-3 border-[#FFE600] shadow-[4px_4px_0px_#E60012] flex items-center justify-center overflow-hidden cursor-pointer select-none">
+            <div id="avatar-anim-wrapper" class="w-full h-full flex items-center justify-center anim-breathe">
+              <svg id="default-lilith-svg" viewBox="0 0 120 120" class="w-20 h-20">
+                <polygon points="60,10 108,38 108,82 60,110 12,82 12,38" fill="#1F2430" stroke="#FFE600" stroke-width="4"/>
+                <polygon points="60,24 94,84 26,84" fill="none" stroke="#00D2FF" stroke-width="4"/>
+                <circle cx="60" cy="60" r="14" fill="#FFE600" stroke="#111111" stroke-width="3"/>
+                <circle cx="60" cy="60" r="5" fill="#E60012"/>
+              </svg>
+              <img id="custom-avatar-img" src="" alt="Lilith Custom Avatar" class="hidden w-full h-full object-contain" />
+            </div>
+            <span class="absolute bottom-1 right-1 bg-[#FFE600] text-[#111111] text-[10px] font-black px-1">TAP</span>
+          </div>
+
+          <!-- Speech Bubble & Status -->
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="bg-[#111111] text-[#FFE600] font-p4 text-xs px-2 py-0.5 font-bold">PARTNER // LILITH</span>
+              <span id="lilith-mood-tag" class="bg-[#009944] text-white text-xs font-black px-2 py-0.5">狀態：情報待機中</span>
+              <span class="text-xs font-bold opacity-75">互動次數：<strong id="poke-count">0</strong></span>
+            </div>
+            <div class="border-l-4 border-[#E60012] pl-3 py-1 bg-black/5 dark:bg-white/5">
+              <p id="lilith-speech-bubble" class="text-sm md:text-base font-bold leading-snug">
+                「歡迎回來！貼上任何網頁網址或文章，我會立刻為你萃取重點並整理成 Aegis 可讀取的知識檔案。」
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Avatar Customization & Motion Controls -->
+        <div class="flex flex-wrap items-center gap-2 lg:justify-end border-t-2 lg:border-t-0 pt-3 lg:pt-0 border-dashed border-gray-400">
+          <label class="p4-btn bg-[#FFE600] text-[#111111] px-3 py-1.5 text-xs flex items-center gap-1 cursor-pointer">
+            <span>🖼 更換立繪圖片</span>
+            <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          </label>
+          <button type="button" onclick="resetAvatarImage()" class="p4-btn bg-white text-[#111111] px-2.5 py-1.5 text-xs">
+            還原預設
+          </button>
+
+          <select id="avatar-motion-select" onchange="changeAvatarMotion(this.value)" class="border-3 border-[#111111] bg-white text-[#111111] font-bold text-xs px-2 py-1.5">
+            <option value="breathe">動作：呼吸浮動</option>
+            <option value="bounce">動作：輕快彈跳</option>
+            <option value="sway">動作：節奏擺動</option>
+            <option value="alert">動作：警戒偵測</option>
+            <option value="idle">動作：靜止待機</option>
+          </select>
+
+          <div class="flex items-center gap-1.5 bg-white text-[#111111] border-3 border-[#111111] px-2 py-1 text-xs font-bold">
+            <span>速度</span>
+            <input type="range" id="avatar-speed-range" min="0.5" max="2.2" step="0.1" value="1" oninput="changeAvatarSpeed(this.value)" class="w-16 accent-[#E60012]" />
+            <span id="avatar-speed-label" class="font-mono-code">1.0x</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Module Navigation Tabs -->
+    <nav class="relative z-40 flex flex-wrap gap-3" style="pointer-events: auto;">
+      <button type="button" id="tab-btn-analyzer" onclick="switchTab('analyzer')" class="tab-btn active-tab p4-btn px-5 py-3 text-sm md:text-base flex items-center gap-2">
+        <span class="font-p4 text-lg">CH.01</span>
+        <span>網路情報分析台</span>
+      </button>
+      <button type="button" id="tab-btn-archive" onclick="switchTab('archive')" class="tab-btn p4-btn px-5 py-3 text-sm md:text-base flex items-center gap-2">
+        <span class="font-p4 text-lg">CH.02</span>
+        <span>深夜知識庫 (<span id="archive-count-badge">0</span>)</span>
+      </button>
+      <button type="button" id="tab-btn-terminal" onclick="switchTab('terminal')" class="tab-btn p4-btn px-5 py-3 text-sm md:text-base flex items-center gap-2">
+        <span class="font-p4 text-lg">CH.03</span>
+        <span>Lilith 對話終端機</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- CH.01: WEB INTEL ANALYZER                                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-analyzer" class="tab-panel active-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Input Column -->
+        <div class="lg:col-span-6 p4-box p-5 space-y-4">
+          <div class="flex items-center justify-between border-b-3 border-[#111111] pb-2">
+            <h2 class="font-p4 text-2xl font-bold">WEB INTEL // 網址與正文擷取</h2>
+            <span class="bg-[#E60012] text-white text-xs font-black px-2 py-0.5">STEP 01</span>
+          </div>
+
+          <!-- URL Fetch Bar -->
+          <div class="space-y-2">
+            <label class="block text-xs font-black uppercase">貼上目標網頁網址（支援自動抓取正文並解析）</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="url" id="intel-url-input" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchAndAnalyzeWebURL(true);}" placeholder="https://example.com/article..." class="flex-1 border-3 border-[#111111] bg-white text-[#111111] px-3 py-2 text-sm font-mono-code focus:outline-none focus:ring-2 focus:ring-[#E60012]" />
+              <button type="button" onclick="fetchAndAnalyzeWebURL(true)" class="p4-btn bg-[#E60012] text-white px-4 py-2 text-xs whitespace-nowrap">
+                🌐 抓取並解析網頁
+              </button>
+              <button type="button" onclick="fetchAndAnalyzeWebURL(false)" class="p4-btn bg-[#0066CC] text-white px-3 py-2 text-xs whitespace-nowrap">
+                僅抓取正文
+              </button>
+            </div>
+            <div id="url-fetch-status" class="hidden text-xs font-bold px-3 py-2 border-2 border-[#111111] bg-[#FFE600] text-[#111111]"></div>
+          </div>
+
+          <!-- Title & Category -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-black mb-1">情報標題</label>
+              <input type="text" id="intel-title-input" placeholder="自動擷取或手動輸入標題..." class="w-full border-3 border-[#111111] bg-white text-[#111111] px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-black mb-1">領域分類</label>
+              <select id="intel-category-select" class="w-full border-3 border-[#111111] bg-white text-[#111111] px-2.5 py-2 text-sm font-bold">
+                <option value="物理治療 / 臨床推理">物理治療 / 臨床推理</option>
+                <option value="程式開發 / AI 系統">程式開發 / AI 系統</option>
+                <option value="歷史文化 / 空間研究">歷史文化 / 空間研究</option>
+                <option value="外語 / 音樂興趣">外語 / 音樂興趣</option>
+                <option value="一般網路情報">一般網路情報</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Sample Presets -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-black opacity-75">快速範例：</span>
+            <button type="button" onclick="loadSampleIntel('pt')" class="p4-btn bg-white text-[#111111] px-2.5 py-1 text-xs">物理治療文獻</button>
+            <button type="button" onclick="loadSampleIntel('dev')" class="p4-btn bg-white text-[#111111] px-2.5 py-1 text-xs">AI 助理架構</button>
+            <button type="button" onclick="loadSampleIntel('hist')" class="p4-btn bg-white text-[#111111] px-2.5 py-1 text-xs">高雄歷史考據</button>
+            <button type="button" onclick="clearAnalyzerInputs()" class="p4-btn bg-gray-200 text-[#111111] px-2.5 py-1 text-xs">清空</button>
+          </div>
+
+          <!-- Raw Content Textarea -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-black">網頁正文 / 文獻內容</label>
+              <span id="char-count-indicator" class="text-xs font-mono-code opacity-75">0 字</span>
+            </div>
+            <textarea id="intel-content-input" rows="8" oninput="updateCharCount()" placeholder="貼上網頁文章內容，或使用上方網址欄自動擷取..." class="w-full border-3 border-[#111111] bg-white text-[#111111] p-3 text-sm leading-relaxed focus:outline-none"></textarea>
+          </div>
+
+          <button type="button" id="analyze-btn" onclick="runIntelAnalysis()" class="w-full p4-btn bg-[#FFE600] text-[#111111] py-3 text-base flex items-center justify-center gap-2">
+            <span>⚡</span>
+            <span>啟動 Lilith 深度情報分析</span>
+          </button>
+        </div>
+
+        <!-- Output Column -->
+        <div class="lg:col-span-6 p4-box p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b-3 border-[#111111] pb-2">
+              <h2 class="font-p4 text-2xl font-bold">ANALYSIS RESULT // 結構化分析報告</h2>
+              <span id="analysis-engine-badge" class="bg-[#0066CC] text-white text-xs font-black px-2 py-0.5">READY</span>
+            </div>
+
+            <div id="analysis-empty-state" class="py-16 text-center space-y-2 opacity-70">
+              <div class="font-p4 text-3xl font-bold">NO INTEL DATA YET</div>
+              <p class="text-sm font-bold">貼上網址或文章並點擊「啟動 Lilith 深度情報分析」，系統將自動提煉核心摘要、重點條列、關鍵數據與延伸問題。</p>
+            </div>
+
+            <div id="analysis-result-card" class="hidden space-y-4">
+              <div>
+                <div class="text-xs font-black text-[#E60012] uppercase">CORE TL;DR // 核心摘要</div>
+                <p id="res-summary" class="text-sm font-bold mt-1 p-3 bg-yellow-50 text-[#111111] border-2 border-[#111111] leading-relaxed"></p>
+              </div>
+
+              <div>
+                <div class="text-xs font-black text-[#0066CC] uppercase">KEY TAKEAWAYS // 關鍵重點</div>
+                <ul id="res-bullets" class="list-disc pl-5 mt-1 space-y-1.5 text-sm font-bold"></ul>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div class="text-xs font-black text-[#009944] uppercase">ENTITIES &amp; METRICS // 關鍵名詞與數據</div>
+                  <div id="res-entities" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+                </div>
+                <div>
+                  <div class="text-xs font-black text-[#9900CC] uppercase">AUTO TAGS // 自動分類標籤</div>
+                  <div id="res-tags" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs font-black uppercase">FOLLOW-UP QUESTIONS // 延伸研究提問</div>
+                <ul id="res-questions" class="list-decimal pl-5 mt-1 space-y-1 text-xs font-bold opacity-90"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div id="save-archive-bar" class="hidden pt-3 border-t-3 border-[#111111] flex flex-wrap gap-2">
+            <button type="button" onclick="saveCurrentAnalysisToArchive()" class="flex-1 p4-btn bg-[#009944] text-white py-2.5 px-4 text-sm">
+              💾 保存至深夜知識庫（支援匯出給 Aegis）
+            </button>
+            <button type="button" onclick="copyCurrentAnalysisMarkdown()" class="p4-btn bg-white text-[#111111] py-2.5 px-3 text-xs">
+              📋 複製 Markdown
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CH.02: MIDNIGHT ARCHIVE & AEGIS JSON SYNC                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-archive" class="tab-panel space-y-5">
+      <div class="p4-box p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-3 border-[#111111] pb-3">
+          <div>
+            <h2 class="font-p4 text-2xl font-bold">MIDNIGHT ARCHIVE // 深夜知識庫與 Aegis 互通</h2>
+            <p class="text-xs font-bold opacity-80">所有資料保存於本機瀏覽器，支援一鍵匯出為結構化 JSON 檔案餵給桌面版 Aegis。</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportArchiveJson()" class="p4-btn bg-[#FFE600] text-[#111111] px-3.5 py-2 text-xs">
+              ⬇ 匯出 JSON 備份 (Aegis 格式)
+            </button>
+            <label class="p4-btn bg-[#0066CC] text-white px-3.5 py-2 text-xs cursor-pointer">
+              ⬆ 匯入 JSON 還原
+              <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importArchiveJson(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Search & Tag Filter -->
+        <div class="flex flex-col md:flex-row gap-3">
+          <input type="text" id="archive-search-input" oninput="renderArchiveList()" placeholder="搜尋標題、摘要、標籤或個人筆記..." class="flex-1 border-3 border-[#111111] bg-white text-[#111111] px-3.5 py-2 text-sm font-bold" />
+          <select id="archive-tag-filter" onchange="renderArchiveList()" class="border-3 border-[#111111] bg-white text-[#111111] px-3 py-2 text-sm font-bold">
+            <option value="ALL">所有標籤分類</option>
+          </select>
+        </div>
+
+        <!-- Archive Items List -->
+        <div id="archive-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CH.03: LILITH AI TERMINAL                                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-terminal" class="tab-panel">
+      <div class="p4-box p-5 flex flex-col h-[560px]">
+        <div class="flex items-center justify-between border-b-3 border-[#111111] pb-2.5 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-[#111111] text-[#FFE600] font-p4 px-2 py-0.5 text-sm font-bold">TERMINAL</span>
+            <h2 class="font-p4 text-xl font-bold">LILITH 知識庫檢索對話終端機</h2>
+          </div>
+          <span class="text-xs font-black bg-[#009944] text-white px-2 py-0.5">已掛載本地知識庫上下文</span>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="terminal-chat-history" class="flex-1 overflow-y-auto space-y-3 pr-2 pb-2"></div>
+
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-2 py-2 border-t-2 border-dashed border-gray-400">
+          <button type="button" onclick="sendQuickPrompt('幫我統整目前知識庫裡所有資料的核心重點')" class="p4-btn bg-white text-[#111111] px-2.5 py-1 text-xs">📊 統整知識庫重點</button>
+          <button type="button" onclick="sendQuickPrompt('目前知識庫裡有哪些物理治療或臨床推理相關文獻？')" class="p4-btn bg-white text-[#111111] px-2.5 py-1 text-xs">🩺 檢索物治文獻</button>
+          <button type="button" onclick="sendQuickPrompt('給我一份可以貼給 Aegis 系統的跨文獻研究摘要')" class="p4-btn bg-white text-[#111111] px-2.5 py-1 text-xs">🤖 生成 Aegis 摘要指令</button>
+        </div>
+
+        <!-- Input Form -->
+        <form onsubmit="handleTerminalSubmit(event)" class="flex gap-2 pt-2">
+          <input type="text" id="terminal-user-input" placeholder="向 Lilith 提問（她會自動檢索你的深夜知識庫內容）..." class="flex-1 border-3 border-[#111111] bg-white text-[#111111] px-3.5 py-2.5 text-sm font-bold" />
+          <button type="submit" class="p4-btn bg-[#FFE600] text-[#111111] px-5 py-2.5 text-sm">
+            送出 ▶
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SETTINGS & PWA UPDATE MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="p4-box w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b-3 border-[#111111] pb-2">
+        <h3 class="font-p4 text-2xl font-bold">SYSTEM CONFIG // 日程排程、API 與 App 更新</h3>
+        <button type="button" onclick="closeSettingsModal()" class="p4-btn bg-[#E60012] text-white px-3 py-1 text-sm">✕</button>
+      </div>
+
+      <!-- PWA App Version & Update Center -->
+      <div class="p-3.5 border-3 border-[#111111] bg-[#111111] text-[#FFE600] space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-p4 text-base font-bold">📲 PWA 可更新應用程式中心</span>
+          <span id="modal-sw-status" class="text-xs font-mono-code bg-[#009944] text-white px-2 py-0.5">離線快取已啟用</span>
+        </div>
+        <p class="text-xs text-gray-300">
+          目前版本：<strong class="text-white font-mono-code">v1.0.0</strong>。當你部署新版檔案至網頁空間或本機伺服器時，點擊下方按鈕可立即向 Service Worker 檢查並套用更新，所有已保存的知識庫與設定皆會保留。
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="checkForAppUpdates()" class="p4-btn bg-[#FFE600] text-[#111111] px-3 py-1.5 text-xs">
+            🔄 立即檢查新版本
+          </button>
+          <button type="button" onclick="forceClearCacheAndReload()" class="p4-btn bg-gray-800 text-white px-3 py-1.5 text-xs">
+            🧹 強制刷新程式快取（保留資料）
+          </button>
+        </div>
+        <div id="update-check-feedback" class="text-xs text-[#00D2FF] font-bold hidden"></div>
+      </div>
+
+      <!-- Weekly School / Holiday Schedule -->
+      <div class="space-y-2">
+        <label class="block text-sm font-black">1. 每週「上課日 / 休假日」設定（勾選為上課日，未勾選為休假日）</label>
+        <div class="grid grid-cols-7 gap-1.5 text-center">
+          <label class="border-2 border-[#111111] p-2 bg-white text-[#111111] font-bold text-xs cursor-pointer">
+            <input type="checkbox" class="school-day-chk" value="1" checked /> 週一
+          </label>
+          <label class="border-2 border-[#111111] p-2 bg-white text-[#111111] font-bold text-xs cursor-pointer">
+            <input type="checkbox" class="school-day-chk" value="2" checked /> 週二
+          </label>
+          <label class="border-2 border-[#111111] p-2 bg-white text-[#111111] font-bold text-xs cursor-pointer">
+            <input type="checkbox" class="school-day-chk" value="3" checked /> 週三
+          </label>
+          <label class="border-2 border-[#111111] p-2 bg-white text-[#111111] font-bold text-xs cursor-pointer">
+            <input type="checkbox" class="school-day-chk" value="4" checked /> 週四
+          </label>
+          <label class="border-2 border-[#111111] p-2 bg-white text-[#111111] font-bold text-xs cursor-pointer">
+            <input type="checkbox" class="school-day-chk" value="5" checked /> 週五
+          </label>
+          <label class="border-2 border-[#111111] p-2 bg-white text-[#111111] font-bold text-xs cursor-pointer">
+            <input type="checkbox" class="school-day-chk" value="6" /> 週六
+          </label>
+          <label class="border-2 border-[#111111] p-2 bg-white text-[#111111] font-bold text-xs cursor-pointer">
+            <input type="checkbox" class="school-day-chk" value="0" /> 週日
+          </label>
+        </div>
+      </div>
+
+      <!-- After School Time Threshold -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-sm font-black mb-1">2. 上課日「放學後」自動切換時間</label>
+          <input type="time" id="after-school-time-input" value="17:00" class="w-full border-3 border-[#111111] bg-white text-[#111111] px-3 py-2 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-sm font-black mb-1">3. 手動覆蓋目前時段狀態</label>
+          <select id="manual-override-select" class="w-full border-3 border-[#111111] bg-white text-[#111111] px-3 py-2 text-sm font-bold">
+            <option value="AUTO">依排程自動判斷 (AUTO)</option>
+            <option value="SCHOOL">強制：上課日</option>
+            <option value="AFTER_SCHOOL">強制：放學後</option>
+            <option value="HOLIDAY">強制：休假日</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Special Date Overrides -->
+      <div class="space-y-2">
+        <label class="block text-sm font-black">4. 特定日期標籤覆蓋（例如國定假日、考試週、實習日）</label>
+        <div class="flex flex-wrap gap-2">
+          <input type="date" id="special-date-input" class="border-3 border-[#111111] bg-white text-[#111111] px-2.5 py-1.5 text-xs font-bold" />
+          <select id="special-type-select" class="border-3 border-[#111111] bg-white text-[#111111] px-2.5 py-1.5 text-xs font-bold">
+            <option value="HOLIDAY">休假日</option>
+            <option value="SCHOOL">上課日</option>
+            <option value="AFTER_SCHOOL">放學後</option>
+          </select>
+          <input type="text" id="special-note-input" placeholder="備註（如：期中考週）" class="flex-1 border-3 border-[#111111] bg-white text-[#111111] px-2.5 py-1.5 text-xs font-bold" />
+          <button type="button" onclick="addSpecialDateRule()" class="p4-btn bg-[#009944] text-white px-3 py-1.5 text-xs">新增</button>
+        </div>
+        <div id="special-dates-list" class="space-y-1 max-h-28 overflow-y-auto"></div>
+      </div>
+
+      <!-- Optional Gemini API Key -->
+      <div class="space-y-1">
+        <label class="block text-sm font-black">5. Gemini API Key（選填，未填寫亦可使用內建離線語意解析引擎）</label>
+        <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full border-3 border-[#111111] bg-white text-[#111111] px-3 py-2 text-xs font-mono-code" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t-3 border-[#111111]">
+        <button type="button" onclick="saveSettings()" class="p4-btn bg-[#FFE600] text-[#111111] px-5 py-2 text-sm">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive Detail / Edit Modal -->
+  <div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+    <div class="p4-box w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b-3 border-[#111111] pb-2">
+        <h3 id="detail-modal-title" class="font-p4 text-xl font-bold">ARCHIVE DETAIL</h3>
+        <button type="button" onclick="closeDetailModal()" class="p4-btn bg-[#E60012] text-white px-3 py-1 text-sm">✕</button>
+      </div>
+      <div id="detail-modal-meta" class="text-xs font-mono-code opacity-80"></div>
+      <div>
+        <label class="block text-xs font-black mb-1">個人研究筆記（會一併匯出至 Aegis JSON）</label>
+        <textarea id="detail-note-textarea" rows="3" class="w-full border-3 border-[#111111] bg-white text-[#111111] p-2.5 text-sm font-bold"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-black mb-1">原始擷取正文</label>
+        <div id="detail-raw-content" class="max-h-56 overflow-y-auto p-3 border-2 border-[#111111] bg-gray-100 text-[#111111] text-xs whitespace-pre-wrap leading-relaxed"></div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="saveDetailNote()" class="p4-btn bg-[#009944] text-white px-4 py-2 text-xs">更新筆記</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PWA SERVICE WORKER REGISTRATION & UPDATE ENGINE
+    // =========================================================================
+    let newWorker = null;
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('install-pwa-btn');
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    async function triggerPwaInstall() {
+      playSfx('confirm');
+      if (!deferredInstallPrompt) {
+        alert('請點擊瀏覽器網址列右側的「安裝應用程式」圖示，或從選單選擇「加入主畫面」。');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('install-pwa-btn').classList.add('hidden');
+        setLilithSpeech('「已成功安裝為獨立應用程式！現在可以從桌面或主畫面隨時啟動我了。」', '狀態：App 已安裝');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          // 檢查是否已有等待中的新版 Service Worker
+          if (reg.waiting) {
+            newWorker = reg.waiting;
+            showUpdateBanner();
+          }
+
+          reg.addEventListener('updatefound', () => {
+            newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner();
+              }
+            });
+          });
+        }).catch((err) => {
+          console.warn('SW registration skipped or requires HTTP/HTTPS server:', err);
+          const swStatus = document.getElementById('modal-sw-status');
+          if (swStatus) {
+            swStatus.textContent = '請透過本機伺服器或網頁空間啟用更新';
+            swStatus.className = 'text-xs font-mono-code bg-yellow-600 text-white px-2 py-0.5';
+          }
+        });
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+      });
+    }
+
+    function showUpdateBanner() {
+      playSfx('complete');
+      document.getElementById('pwa-update-banner').classList.remove('hidden');
+      setLilithSpeech('「偵測到系統核心有新版本更新！點擊右下角的『立即更新重啟』即可無痛升級。」', '狀態：發現新版本');
+    }
+
+    function dismissUpdateBanner() {
+      playSfx('click');
+      document.getElementById('pwa-update-banner').classList.add('hidden');
+    }
+
+    function applyPwaUpdate() {
+      playSfx('confirm');
+      if (newWorker) {
+        newWorker.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        window.location.reload();
+      }
+    }
+
+    async function checkForAppUpdates() {
+      playSfx('confirm');
+      const feedback = document.getElementById('update-check-feedback');
+      feedback.classList.remove('hidden');
+      feedback.textContent = '正在向伺服器檢查最新版本...';
+
+      if (!('serviceWorker' in navigator)) {
+        feedback.textContent = '目前環境不支援 Service Worker 自動更新。';
+        return;
+      }
+
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) {
+          feedback.textContent = '尚未偵測到 Service Worker（若使用 file:// 直接開啟請改用本機網頁伺服器）。';
+          return;
+        }
+        await reg.update();
+        if (reg.waiting) {
+          newWorker = reg.waiting;
+          feedback.textContent = '發現新版本！已開啟更新提示視窗。';
+          showUpdateBanner();
+        } else {
+          feedback.textContent = '目前已經是最新版本 (v1.0.0)！';
+        }
+      } catch (e) {
+        feedback.textContent = '檢查更新完成（目前為最新快取版本）。';
+      }
+    }
+
+    async function forceClearCacheAndReload() {
+      playSfx('channel');
+      if ('caches' in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map((n) => caches.delete(n)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      window.location.reload();
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO API RETRO SYNTHESIZER (SAFE & NON-BLOCKING)
+    // =========================================================================
+    let sfxEnabled = JSON.parse(localStorage.getItem('lilith_sfx_enabled') ?? 'true');
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSfx(type = 'click') {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(990, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'confirm') {
+          [523.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.12);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.055);
+            osc.stop(now + idx * 0.055 + 0.12);
+          });
+        } else if (type === 'complete') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+            gain.gain.setValueAtTime(0.08, now + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.06);
+            osc.stop(now + idx * 0.06 + 0.18);
+          });
+        } else if (type === 'channel') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.linearRampToValueAtTime(60, now + 0.22);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      localStorage.setItem('lilith_sfx_enabled', JSON.stringify(sfxEnabled));
+      updateSfxButtonUI();
+      if (sfxEnabled) playSfx('confirm');
+    }
+
+    function updateSfxButtonUI() {
+      document.getElementById('sfx-icon').textContent = sfxEnabled ? '🔊' : '🔇';
+      document.getElementById('sfx-label').textContent = sfxEnabled ? 'SFX ON' : 'SFX OFF';
+    }
+
+    // =========================================================================
+    // 3. SCHEDULE & HUD SYSTEM (SCHOOL / AFTER-SCHOOL / HOLIDAY)
+    // =========================================================================
+    const DEFAULT_SETTINGS = {
+      schoolDays: [1, 2, 3, 4, 5],
+      afterSchoolTime: '17:00',
+      manualOverride: 'AUTO',
+      specialDates: [],
+      geminiApiKey: ''
+    };
+
+    let appSettings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem('lilith_settings') || '{}'));
+
+    function updateHudClockAndSchedule() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const isoDate = `${now.getFullYear()}-${month}-${day}`;
+      const weekdays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const dayIdx = now.getDay();
+
+      document.getElementById('hud-date').textContent = `${month}/${day}`;
+      document.getElementById('hud-weekday').textContent = weekdays[dayIdx];
+
+      let resolvedMode = 'SCHOOL';
+      let customNote = '';
+
+      if (appSettings.manualOverride !== 'AUTO') {
+        resolvedMode = appSettings.manualOverride;
+      } else {
+        const special = (appSettings.specialDates || []).find((s) => s.date === isoDate);
+        if (special) {
+          resolvedMode = special.type;
+          customNote = special.note;
+        } else if (!appSettings.schoolDays.includes(dayIdx)) {
+          resolvedMode = 'HOLIDAY';
+        } else {
+          const [h, m] = (appSettings.afterSchoolTime || '17:00').split(':').map(Number);
+          const thresholdMins = h * 60 + m;
+          const currentMins = now.getHours() * 60 + now.getMinutes();
+          resolvedMode = currentMins >= thresholdMins ? 'AFTER_SCHOOL' : 'SCHOOL';
+        }
+      }
+
+      const dayTypeEl = document.getElementById('hud-daytype-label');
+      const periodEl = document.getElementById('hud-period-badge');
+
+      if (resolvedMode === 'HOLIDAY') {
+        dayTypeEl.textContent = customNote ? `休假日 (${customNote})` : '休假日';
+        periodEl.textContent = '全日自由時段';
+        periodEl.className = 'bg-[#009944] text-white text-xs font-black px-2 py-0.5';
+      } else if (resolvedMode === 'AFTER_SCHOOL') {
+        dayTypeEl.textContent = customNote ? `上課日 (${customNote})` : '上課日';
+        periodEl.textContent = '放學後時段';
+        periodEl.className = 'bg-[#E60012] text-white text-xs font-black px-2 py-0.5';
+      } else {
+        dayTypeEl.textContent = customNote ? `上課日 (${customNote})` : '上課日';
+        periodEl.textContent = '日間上課時段';
+        periodEl.className = 'bg-[#FFE600] text-[#111111] border border-[#111111] text-xs font-black px-2 py-0.5';
+      }
+    }
+
+    function cycleDayOverride() {
+      playSfx('click');
+      const order = ['AUTO', 'SCHOOL', 'AFTER_SCHOOL', 'HOLIDAY'];
+      const nextIdx = (order.indexOf(appSettings.manualOverride) + 1) % order.length;
+      appSettings.manualOverride = order[nextIdx];
+      localStorage.setItem('lilith_settings', JSON.stringify(appSettings));
+      updateHudClockAndSchedule();
+
+      const msgMap = {
+        AUTO: '「已切換回『依排程自動判斷』模式，我會根據你的課表與放學時間自動調整狀態。」',
+        SCHOOL: '「已手動切換為『上課日』模式！需要整理課堂文獻或臨床筆記隨時交給我。」',
+        AFTER_SCHOOL: '「辛苦了，現在進入『放學後』時段！適合整理今天收集到的資料並同步給 Aegis。」',
+        HOLIDAY: '「今天是『休假日』模式！可以悠閒探索感興趣的技術文章或遊戲情報。」'
+      };
+      setLilithSpeech(msgMap[appSettings.manualOverride], '狀態：時段已切換');
+    }
+
+    function openSettingsModal() {
+      playSfx('confirm');
+      document.querySelectorAll('.school-day-chk').forEach((chk) => {
+        chk.checked = appSettings.schoolDays.includes(Number(chk.value));
+      });
+      document.getElementById('after-school-time-input').value = appSettings.afterSchoolTime || '17:00';
+      document.getElementById('manual-override-select').value = appSettings.manualOverride || 'AUTO';
+      document.getElementById('gemini-api-key-input').value = appSettings.geminiApiKey || '';
+      renderSpecialDatesList();
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      playSfx('click');
+      document.getElementById('settings-modal').classList.remove('open');
+    }
+
+    function addSpecialDateRule() {
+      playSfx('click');
+      const dateVal = document.getElementById('special-date-input').value;
+      const typeVal = document.getElementById('special-type-select').value;
+      const noteVal = document.getElementById('special-note-input').value.trim();
+      if (!dateVal) return;
+
+      appSettings.specialDates = (appSettings.specialDates || []).filter((s) => s.date !== dateVal);
+      appSettings.specialDates.push({ date: dateVal, type: typeVal, note: noteVal });
+      document.getElementById('special-note-input').value = '';
+      renderSpecialDatesList();
+    }
+
+    function removeSpecialDateRule(dateStr) {
+      playSfx('click');
+      appSettings.specialDates = (appSettings.specialDates || []).filter((s) => s.date !== dateStr);
+      renderSpecialDatesList();
+    }
+
+    function renderSpecialDatesList() {
+      const container = document.getElementById('special-dates-list');
+      const list = appSettings.specialDates || [];
+      if (!list.length) {
+        container.innerHTML = '<div class="text-xs opacity-60">尚未設定特定日期覆蓋規則。</div>';
+        return;
+      }
+      const labelMap = { HOLIDAY: '休假日', SCHOOL: '上課日', AFTER_SCHOOL: '放學後' };
+      container.innerHTML = list.map((item) => `
+        <div class="flex items-center justify-between bg-gray-100 text-[#111111] px-2.5 py-1 border border-[#111111] text-xs font-bold">
+          <span>${item.date} — [${labelMap[item.type] || item.type}] ${item.note || ''}</span>
+          <button type="button" onclick="removeSpecialDateRule('${item.date}')" class="text-[#E60012] font-black">刪除</button>
+        </div>
+      `).join('');
+    }
+
+    function saveSettings() {
+      playSfx('complete');
+      const selectedDays = [];
+      document.querySelectorAll('.school-day-chk:checked').forEach((chk) => {
+        selectedDays.push(Number(chk.value));
+      });
+      appSettings.schoolDays = selectedDays;
+      appSettings.afterSchoolTime = document.getElementById('after-school-time-input').value || '17:00';
+      appSettings.manualOverride = document.getElementById('manual-override-select').value || 'AUTO';
+      appSettings.geminiApiKey = document.getElementById('gemini-api-key-input').value.trim();
+      localStorage.setItem('lilith_settings', JSON.stringify(appSettings));
+      updateHudClockAndSchedule();
+      closeSettingsModal();
+      setLilithSpeech('「排程與系統參數已儲存完畢！」', '狀態：設定已更新');
+    }
+
+    // =========================================================================
+    // 4. MIDNIGHT CHANNEL THEME & INTERACTIVE AVATAR
+    // =========================================================================
+    let isMidnightMode = JSON.parse(localStorage.getItem('lilith_midnight_mode') ?? 'false');
+    let pokeCounter = Number(localStorage.getItem('lilith_poke_count') || 0);
+
+    function applyMidnightModeUI() {
+      document.body.classList.toggle('midnight-mode', isMidnightMode);
+      document.getElementById('channel-label').textContent = isMidnightMode ? '返回日常頻道' : '進入深夜頻道';
+    }
+
+    function toggleMidnightChannel() {
+      isMidnightMode = !isMidnightMode;
+      localStorage.setItem('lilith_midnight_mode', JSON.stringify(isMidnightMode));
+      applyMidnightModeUI();
+      playSfx('channel');
+      setLilithSpeech(
+        isMidnightMode
+          ? '「深夜頻道已開啟。高反差護眼濾鏡啟動，適合深度閱讀與知識歸檔。」'
+          : '「已切回八十稻羽日常頻道！視野清晰明亮。」',
+        isMidnightMode ? '狀態：深夜頻道連線' : '狀態：日常頻道模式'
+      );
+    }
+
+    function setLilithSpeech(text, moodText) {
+      document.getElementById('lilith-speech-bubble').textContent = text;
+      if (moodText) document.getElementById('lilith-mood-tag').textContent = moodText;
+    }
+
+    function pokeAvatar() {
+      playSfx('confirm');
+      pokeCounter += 1;
+      localStorage.setItem('lilith_poke_count', String(pokeCounter));
+      document.getElementById('poke-count').textContent = String(pokeCounter);
+
+      const wrapper = document.getElementById('avatar-anim-wrapper');
+      wrapper.classList.remove('poke-trigger');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('poke-trigger');
+
+      const lines = [
+        '「情報分析引擎隨時待命中！只要貼上網址，我就能幫你抓取正文。」',
+        '「整理好的知識庫可以隨時匯出成 JSON，直接餵給桌面端的 Aegis 喔！」',
+        '「別忘了在右上角設定你的上課日與放學時間，我會跟著你的節奏切換。」',
+        '「即使是離線狀態，這套 PWA App 也能正常檢索你保存的所有研究筆記！」'
+      ];
+      setLilithSpeech(lines[pokeCounter % lines.length], '狀態：互動回應中');
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        try {
+          localStorage.setItem('lilith_custom_avatar', dataUrl);
+          applyAvatarImage(dataUrl);
+          playSfx('complete');
+          setLilithSpeech('「新的立繪形象已載入並保存！看起來很有精神呢。」', '狀態：立繪已更新');
+        } catch (err) {
+          alert('圖片檔案過大，建議選擇小於 2MB 的 PNG/JPG/GIF 圖片。');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyAvatarImage(dataUrl) {
+      const svgEl = document.getElementById('default-lilith-svg');
+      const imgEl = document.getElementById('custom-avatar-img');
+      if (dataUrl) {
+        imgEl.src = dataUrl;
+        imgEl.classList.remove('hidden');
+        svgEl.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        svgEl.classList.remove('hidden');
+      }
+    }
+
+    function resetAvatarImage() {
+      playSfx('click');
+      localStorage.removeItem('lilith_custom_avatar');
+      applyAvatarImage(null);
+      setLilithSpeech('「已還原為預設幾何核心形象。」', '狀態：預設形象');
+    }
+
+    function changeAvatarMotion(motion) {
+      playSfx('click');
+      localStorage.setItem('lilith_avatar_motion', motion);
+      const wrapper = document.getElementById('avatar-anim-wrapper');
+      wrapper.className = `w-full h-full flex items-center justify-center anim-${motion}`;
+    }
+
+    function changeAvatarSpeed(speed) {
+      localStorage.setItem('lilith_avatar_speed', speed);
+      document.documentElement.style.setProperty('--avatar-speed', speed);
+      document.getElementById('avatar-speed-label').textContent = `${Number(speed).toFixed(1)}x`;
+    }
+
+    // =========================================================================
+    // 5. MODULE TAB SWITCHING (CH.01 / CH.02 / CH.03)
+    // =========================================================================
+    function switchTab(tabName) {
+      playSfx('click');
+      const tabs = ['analyzer', 'archive', 'terminal'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (btn) btn.classList.toggle('active-tab', t === tabName);
+        if (panel) panel.classList.toggle('active-panel', t === tabName);
+      });
+
+      if (tabName === 'archive') {
+        renderArchiveList();
+      } else if (tabName === 'terminal') {
+        const chatBox = document.getElementById('terminal-chat-history');
+        chatBox.scrollTop = chatBox.scrollHeight;
+        document.getElementById('terminal-user-input').focus();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key === '1') switchTab('analyzer');
+      if (e.altKey && e.key === '2') switchTab('archive');
+      if (e.altKey && e.key === '3') switchTab('terminal');
+    });
+
+    // =========================================================================
+    // 6. DUAL-CHANNEL URL FETCHER & INTEL ANALYZER
+    // =========================================================================
+    let currentAnalysisData = null;
+
+    function updateCharCount() {
+      const len = document.getElementById('intel-content-input').value.length;
+      document.getElementById('char-count-indicator').textContent = `${len} 字`;
+    }
+
+    function showFetchStatus(msg, isError = false) {
+      const el = document.getElementById('url-fetch-status');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.style.backgroundColor = isError ? '#E60012' : '#FFE600';
+      el.style.color = isError ? '#FFFFFF' : '#111111';
+    }
+
+    async function fetchAndAnalyzeWebURL(autoAnalyze = true) {
+      const urlInput = document.getElementById('intel-url-input').value.trim();
+      if (!urlInput) {
+        showFetchStatus('請先輸入有效的 http:// 或 https:// 網址！', true);
+        return;
+      }
+
+      let normalizedUrl = urlInput;
+      if (!/^https?:\/\//i.test(normalizedUrl)) {
+        normalizedUrl = 'https://' + normalizedUrl;
+        document.getElementById('intel-url-input').value = normalizedUrl;
+      }
+
+      playSfx('confirm');
+      showFetchStatus('正在透過 Jina Reader 通道擷取網頁標題與乾淨正文...');
+      setLilithSpeech('「正在連線至目標網頁並過濾廣告雜訊，請稍候...」', '狀態：網頁擷取中');
+
+      let extractedTitle = '';
+      let extractedText = '';
+
+      try {
+        // Channel A: Jina Reader API
+        const jinaRes = await fetch(`https://r.jina.ai/${normalizedUrl}`);
+        if (!jinaRes.ok) throw new Error('Jina channel failed');
+        const mdText = await jinaRes.text();
+        if (!mdText || mdText.length < 80) throw new Error('Empty content from Jina');
+
+        const titleMatch = mdText.match(/^Title:\s*(.+)$/m) || mdText.match(/^#\s+(.+)$/m);
+        extractedTitle = titleMatch ? titleMatch[1].trim() : normalizedUrl;
+        extractedText = mdText
+          .replace(/^Title:.*$/gm, '')
+          .replace(/^URL Source:.*$/gm, '')
+          .replace(/^Markdown Content:$/gm, '')
+          .trim();
+      } catch (errA) {
+        // Channel B: AllOrigins CORS Proxy + DOMParser
+        try {
+          showFetchStatus('主通道受限，自動切換備援 DOMParser 解析通道...');
+          const proxyRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(normalizedUrl)}`);
+          const proxyJson = await proxyRes.json();
+          if (!proxyJson || !proxyJson.contents) throw new Error('Proxy empty');
+
+          const doc = new DOMParser().parseFromString(proxyJson.contents, 'text/html');
+          doc.querySelectorAll('script, style, nav, footer, header, aside, iframe').forEach((n) => n.remove());
+          extractedTitle = (doc.querySelector('title')?.textContent || normalizedUrl).trim();
+
+          const mainNode = doc.querySelector('article') || doc.querySelector('main') || doc.body;
+          const paragraphs = Array.from(mainNode.querySelectorAll('p, h1, h2, h3, li'))
+            .map((el) => el.textContent.replace(/\s+/g, ' ').trim())
+            .filter((t) => t.length > 20);
+          extractedText = paragraphs.join('
+
+');
+        } catch (errB) {
+          playSfx('channel');
+          showFetchStatus('目標網站設有防爬蟲或登入限制，請直接複製網頁內文貼至下方文字框解析。', true);
+          setLilithSpeech('「這個網站擋住了自動抓取，麻煩直接複製內文貼給我吧！」', '狀態：需要手動貼文');
+          return;
+        }
+      }
+
+      if (!document.getElementById('intel-title-input').value.trim()) {
+        document.getElementById('intel-title-input').value = extractedTitle.slice(0, 100);
+      }
+      document.getElementById('intel-content-input').value = extractedText.slice(0, 15000);
+      updateCharCount();
+      showFetchStatus(`成功擷取網頁正文（共 ${extractedText.length} 字）！`);
+
+      if (autoAnalyze) {
+        await runIntelAnalysis();
+      } else {
+        playSfx('complete');
+        setLilithSpeech('「網頁正文已成功抓取至左側文字框，確認後隨時可按下分析！」', '狀態：正文就緒');
+      }
+    }
+
+    function loadSampleIntel(type) {
+      playSfx('click');
+      const samples = {
+        pt: {
+          title: 'Maitland 關節鬆動術對第二級外側踝關節扭傷之臨床療效分析',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/example-maitland-ankle',
+          cat: '物理治療 / 臨床推理',
+          text: '外側踝關節扭傷是運動員與一般族群最常見的下肢肌肉骨骼傷害之一。針對亞急性期第二級外側踝關節扭傷患者，合併使用 Maitland 第三級與第四級前後向（AP）距骨關節鬆動術與傳統本體感覺訓練，能顯著改善背屈活動度（Dorsiflexion ROM 平均增加 6.8 度），並降低負重時的疼痛視覺類比量表（VAS 下降 3.2 分）。臨床推理上，恢復距骨向後滑動（Posterior glide）有助於減少前外側夾擠並加速步態對稱性恢復。'
+        },
+        dev: {
+          title: 'Local-First 個人 AI 助理之結構化 JSON 記憶與知識檢索架構',
+          url: 'https://github.com/example/local-first-ai-architecture',
+          cat: '程式開發 / AI 系統',
+          text: '現代本地優先（Local-First）個人知識助理透過標準化 JSON Schema 實現跨裝置資料同步。將網頁資料拆解為 title、source_url、summary、key_points、tags 與 user_notes 六大欄位，不僅能降低 LLM 檢索時的 Token 消耗，還能讓離線 Python 助理直接透過關鍵字權重與標籤索引進行毫秒級上下文掛載。'
+        },
+        hist: {
+          title: '打狗港至高雄現代化港灣之空間變遷與歷史地理考據',
+          url: 'https://gis.sinica.edu.tw/example-kaohsiung-harbor',
+          cat: '歷史文化 / 空間研究',
+          text: '從清代時期的打狗潟湖聚落（旗後與哨船頭）到二十世紀初的築港工程，高雄港灣的海岸線歷經多次大規模填海造陸。透過歷史地圖套疊（QGIS 空間對位），可清晰辨識哈瑪星新濱町街廓如何沿著鐵道終點與碼頭倉庫群展開，反映近代交通樞紐對港市空間結構的決定性影響。'
+        }
+      };
+      const s = samples[type];
+      document.getElementById('intel-title-input').value = s.title;
+      document.getElementById('intel-url-input').value = s.url;
+      document.getElementById('intel-category-select').value = s.cat;
+      document.getElementById('intel-content-input').value = s.text;
+      updateCharCount();
+    }
+
+    function clearAnalyzerInputs() {
+      playSfx('click');
+      document.getElementById('intel-title-input').value = '';
+      document.getElementById('intel-url-input').value = '';
+      document.getElementById('intel-content-input').value = '';
+      document.getElementById('url-fetch-status').classList.add('hidden');
+      updateCharCount();
+    }
+
+    async function runIntelAnalysis() {
+      const rawText = document.getElementById('intel-content-input').value.trim();
+      const title = document.getElementById('intel-title-input').value.trim() || '未命名網路情報';
+      const url = document.getElementById('intel-url-input').value.trim();
+      const category = document.getElementById('intel-category-select').value;
+
+      if (!rawText) {
+        alert('請先貼上網址抓取內容，或直接輸入文章正文！');
+        return;
+      }
+
+      playSfx('confirm');
+      const badge = document.getElementById('analysis-engine-badge');
+      badge.textContent = 'ANALYZING...';
+      setLilithSpeech('「正在解析語意結構、萃取關鍵數據並生成標籤...」', '狀態：情報解析中');
+
+      let result = null;
+      const apiKey = appSettings.geminiApiKey;
+
+      if (apiKey) {
+        try {
+          const prompt = `請將以下網頁文章整理成 JSON 格式，包含欄位：summary (100字內中文核心摘要), bullets (3到5點中文關鍵重點陣列), entities (關鍵專有名詞或數據陣列), tags (3到4個中文分類標籤陣列), questions (2個延伸思考問題陣列)。標題：${title}
+內容：${rawText.slice(0, 8000)}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          const data = await res.json();
+          const jsonStr = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (jsonStr) {
+            result = JSON.parse(jsonStr);
+            badge.textContent = 'GEMINI AI';
+          }
+        } catch (e) {
+          console.warn('Gemini API fallback to local semantic engine:', e);
+        }
+      }
+
+      if (!result) {
+        result = localSemanticExtract(title, rawText, category);
+        badge.textContent = 'LOCAL ENGINE';
+      }
+
+      currentAnalysisData = {
+        id: 'intel_' + Date.now(),
+        title,
+        source_url: url,
+        category,
+        created_at: new Date().toISOString(),
+        summary: result.summary,
+        key_points: result.bullets,
+        entities: result.entities,
+        tags: result.tags,
+        questions: result.questions,
+        raw_content: rawText,
+        user_notes: ''
+      };
+
+      renderAnalysisResult(currentAnalysisData);
+      playSfx('complete');
+      setLilithSpeech('「情報解析完成！確認內容無誤後，點擊下方綠色按鈕即可歸檔至深夜知識庫。」', '狀態：解析完成');
+    }
+
+    function localSemanticExtract(title, text, category) {
+      const clean = text.replace(/[#*`>\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+      const sentences = clean
+        .split(/[。！？!?
+]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 14);
+
+      const summary = sentences.slice(0, 2).join('。') + (sentences.length ? '。' : clean.slice(0, 120));
+      const bullets = sentences.slice(0, 4).map((s) => (s.length > 90 ? s.slice(0, 90) + '...' : s));
+      if (!bullets.length) bullets.push(clean.slice(0, 100));
+
+      const englishTerms = Array.from(new Set(clean.match(/[A-Za-z][A-Za-z0-9\-]{2,}/g) || [])).slice(0, 5);
+      const numbers = Array.from(new Set(clean.match(/\d+(?:\.\d+)?\s*(?:%|度|分|ms|MB|GB|人|次|年)/g) || [])).slice(0, 4);
+      const entities = [...englishTerms, ...numbers];
+      if (!entities.length) entities.push(category.split('/')[0].trim());
+
+      const baseTag = category.split('/')[0].trim();
+      const tags = [baseTag, '網頁情報', ...(englishTerms.slice(0, 2))];
+
+      const questions = [
+        `這篇關於「${title.slice(0, 20)}」的核心結論，如何應用到目前的專案或臨床實務中？`,
+        `文中提到的關鍵指標或方法，是否有其他對照文獻需要進一步交叉比對？`
+      ];
+
+      return { summary, bullets, entities, tags, questions };
+    }
+
+    function renderAnalysisResult(item) {
+      document.getElementById('analysis-empty-state').classList.add('hidden');
+      document.getElementById('analysis-result-card').classList.remove('hidden');
+      document.getElementById('save-archive-bar').classList.remove('hidden');
+
+      document.getElementById('res-summary').textContent = item.summary;
+      document.getElementById('res-bullets').innerHTML = item.key_points.map((b) => `<li>${b}</li>`).join('');
+      document.getElementById('res-entities').innerHTML = item.entities
+        .map((e) => `<span class="bg-[#111111] text-[#00D2FF] font-mono-code text-xs px-2 py-0.5 font-bold">${e}</span>`)
+        .join('');
+      document.getElementById('res-tags').innerHTML = item.tags
+        .map((t) => `<span class="bg-[#FFE600] text-[#111111] border border-[#111111] text-xs px-2 py-0.5 font-black">#${t}</span>`)
+        .join('');
+      document.getElementById('res-questions').innerHTML = item.questions.map((q) => `<li>${q}</li>`).join('');
+    }
+
+    function copyCurrentAnalysisMarkdown() {
+      if (!currentAnalysisData) return;
+      playSfx('click');
+      const md = `### ${currentAnalysisData.title}
+- 來源：${currentAnalysisData.source_url || '手動貼文'}
+- 分類：${currentAnalysisData.category}
+- 摘要：${currentAnalysisData.summary}
+- 重點：
+${currentAnalysisData.key_points.map((b) => `  * ${b}`).join('
+')}`;
+      navigator.clipboard.writeText(md).then(() => {
+        setLilithSpeech('「已將 Markdown 格式報告複製到剪貼簿，可以直接貼給 Aegis 了！」', '狀態：已複製報告');
+      });
+    }
+
+    // =========================================================================
+    // 7. MIDNIGHT ARCHIVE & AEGIS JSON EXPORT / IMPORT
+    // =========================================================================
+    const INITIAL_ARCHIVE = [
+      {
+        id: 'intel_demo_1',
+        title: 'Maitland 關節鬆動術對第二級外側踝關節扭傷之臨床推理',
+        source_url: 'https://pubmed.ncbi.nlm.nih.gov/demo-1',
+        category: '物理治療 / 臨床推理',
+        created_at: '2026-11-28T14:30:00.000Z',
+        summary: '針對亞急性期第二級外側踝關節扭傷，合併 Maitland Grade III-IV AP 距骨鬆動術與本體感覺訓練，可顯著增加背屈角度並降低疼痛。',
+        key_points: [
+          '背屈活動度（Dorsiflexion ROM）平均提升 6.8 度',
+          '負重疼痛 VAS 分數平均下降 3.2 分',
+          '恢復距骨向後滑動有助於改善步態對稱性'
+        ],
+        entities: ['Maitland', 'Dorsiflexion ROM', '6.8 度', 'VAS 3.2 分'],
+        tags: ['物理治療', '踝關節扭傷', 'Maitland'],
+        questions: ['如何根據組織阻力與疼痛反應決定 Grade III 與 Grade IV 的切換時機？'],
+        raw_content: '示範文獻全文紀錄：外側踝關節扭傷之關節鬆動術應用與生物力學機制分析。',
+        user_notes: '可納入下週骨科物治個案報告參考文獻。'
+      }
+    ];
+
+    let archiveItems = JSON.parse(localStorage.getItem('lilith_archive_items') || 'null') || INITIAL_ARCHIVE;
+    let activeDetailId = null;
+
+    function persistArchive() {
+      localStorage.setItem('lilith_archive_items', JSON.stringify(archiveItems));
+      document.getElementById('archive-count-badge').textContent = String(archiveItems.length);
+    }
+
+    function saveCurrentAnalysisToArchive() {
+      if (!currentAnalysisData) return;
+      playSfx('complete');
+      archiveItems.unshift(Object.assign({}, currentAnalysisData));
+      persistArchive();
+      renderArchiveList();
+      setLilithSpeech(`「已成功歸檔『${currentAnalysisData.title}』！目前知識庫共有 ${archiveItems.length} 筆資料。」`, '狀態：已保存至知識庫');
+    }
+
+    function renderArchiveList() {
+      persistArchive();
+      const container = document.getElementById('archive-list-container');
+      const searchQ = (document.getElementById('archive-search-input')?.value || '').toLowerCase();
+      const tagFilter = document.getElementById('archive-tag-filter')?.value || 'ALL';
+
+      // Populate Tag Filter
+      const allTags = new Set();
+      archiveItems.forEach((it) => (it.tags || []).forEach((t) => allTags.add(t)));
+      const filterSelect = document.getElementById('archive-tag-filter');
+      if (filterSelect) {
+        const prev = filterSelect.value;
+        filterSelect.innerHTML = '<option value="ALL">所有標籤分類</option>' +
+          Array.from(allTags).map((t) => `<option value="${t}">#${t}</option>`).join('');
+        if (Array.from(allTags).includes(prev)) filterSelect.value = prev;
+      }
+
+      const filtered = archiveItems.filter((item) => {
+        const matchTag = tagFilter === 'ALL' || (item.tags || []).includes(tagFilter);
+        const hay = `${item.title} ${item.summary} ${(item.tags || []).join(' ')} ${item.user_notes || ''}`.toLowerCase();
+        const matchQuery = !searchQ || hay.includes(searchQ);
+        return matchTag && matchQuery;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="col-span-full py-10 text-center font-bold opacity-60">找不到符合條件的知識庫紀錄。</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => `
+        <div class="border-3 border-[#111111] bg-white text-[#111111] p-4 shadow-[4px_4px_0px_#111111] flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="bg-[#0066CC] text-white text-[11px] font-black px-2 py-0.5">${item.category}</span>
+              <span class="font-mono-code text-[11px] opacity-70">${item.created_at.slice(0, 10)}</span>
+            </div>
+            <h3 class="font-black text-base leading-snug">${item.title}</h3>
+            <p class="text-xs leading-relaxed text-gray-800">${item.summary}</p>
+            <div class="flex flex-wrap gap-1 pt-1">
+              ${(item.tags || []).map((t) => `<span class="bg-[#FFE600] border border-[#111111] text-[11px] font-black px-1.5 py-0.5">#${t}</span>`).join('')}
+            </div>
+          </div>
+          <div class="pt-2 border-t-2 border-gray-200 flex items-center justify-between gap-2">
+            <button type="button" onclick="openDetailModal('${item.id}')" class="p4-btn bg-[#111111] text-[#FFE600] px-3 py-1 text-xs">檢視原文 / 筆記</button>
+            <button type="button" onclick="deleteArchiveItem('${item.id}')" class="text-xs font-black text-[#E60012] hover:underline">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openDetailModal(id) {
+      playSfx('click');
+      const item = archiveItems.find((x) => x.id === id);
+      if (!item) return;
+      activeDetailId = id;
+      document.getElementById('detail-modal-title').textContent = item.title;
+      document.getElementById('detail-modal-meta').textContent = `來源：${item.source_url || '手動輸入'} | 建立時間：${item.created_at}`;
+      document.getElementById('detail-note-textarea').value = item.user_notes || '';
+      document.getElementById('detail-raw-content').textContent = item.raw_content || '';
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      playSfx('click');
+      document.getElementById('detail-modal').classList.remove('open');
+    }
+
+    function saveDetailNote() {
+      if (!activeDetailId) return;
+      playSfx('complete');
+      const idx = archiveItems.findIndex((x) => x.id === activeDetailId);
+      if (idx !== -1) {
+        archiveItems[idx].user_notes = document.getElementById('detail-note-textarea').value;
+        persistArchive();
+        renderArchiveList();
+      }
+      closeDetailModal();
+    }
+
+    function deleteArchiveItem(id) {
+      playSfx('channel');
+      archiveItems = archiveItems.filter((x) => x.id !== id);
+      persistArchive();
+      renderArchiveList();
+    }
+
+    function exportArchiveJson() {
+      playSfx('complete');
+      const payload = {
+        source_app: 'LILITH_PWA_v1.0.0',
+        exported_at: new Date().toISOString(),
+        total_records: archiveItems.length,
+        records: archiveItems
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lilith_aegis_knowledge_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setLilithSpeech('「已匯出標準化 JSON 知識庫檔案，可以直接餵給桌面版 Aegis 進行整合！」', '狀態：JSON 匯出完成');
+    }
+
+    function importArchiveJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = Array.isArray(parsed) ? parsed : parsed.records;
+          if (!Array.isArray(incoming)) throw new Error('Invalid JSON structure');
+          const existingIds = new Set(archiveItems.map((x) => x.id));
+          let added = 0;
+          incoming.forEach((rec) => {
+            if (rec.title && !existingIds.has(rec.id)) {
+              archiveItems.unshift(rec);
+              added++;
+            }
+          });
+          persistArchive();
+          renderArchiveList();
+          playSfx('complete');
+          setLilithSpeech(`「JSON 匯入成功！共新增了 ${added} 筆不重複的研究資料。」`, '狀態：JSON 匯入完成');
+        } catch (err) {
+          alert('JSON 格式解析失敗，請確認檔案為 Lilith 或 Aegis 匯出的結構化 JSON。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 8. LILITH RAG DIALOGUE TERMINAL
+    // =========================================================================
+    function appendChatMessage(sender, text) {
+      const box = document.getElementById('terminal-chat-history');
+      const isUser = sender === 'user';
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      wrapper.innerHTML = `
+        <div class="max-w-[85%] p-3 border-3 border-[#111111] ${isUser ? 'bg-[#FFE600] text-[#111111]' : 'bg-[#111111] text-[#FAFAFA]'} shadow-[3px_3px_0px_#E60012]">
+          <div class="text-[11px] font-p4 font-bold mb-1 ${isUser ? 'text-[#E60012]' : 'text-[#00D2FF]'}">
+            ${isUser ? 'YOU // OPERATOR' : 'LILITH // ARCHIVE AI'}
+          </div>
+          <div class="text-sm font-bold whitespace-pre-wrap leading-relaxed">${text}</div>
+        </div>
+      `;
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('terminal-user-input').value = text;
+      handleTerminalSubmit(new Event('submit'));
+    }
+
+    function handleTerminalSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('terminal-user-input');
+      const query = input.value.trim();
+      if (!query) return;
+
+      playSfx('click');
+      appendChatMessage('user', query);
+      input.value = '';
+
+      setTimeout(() => {
+        const reply = generateArchiveRagReply(query);
+        appendChatMessage('lilith', reply);
+        playSfx('confirm');
+      }, 220);
+    }
+
+    function generateArchiveRagReply(query) {
+      if (!archiveItems.length) {
+        return '目前深夜知識庫還是空的喔！先去 CH.01 貼上網址或文章分析並歸檔，我就能幫你做跨文獻統整了。';
+      }
+
+      const keywords = query.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+      const matched = archiveItems.filter((item) => {
+        const text = `${item.title} ${item.summary} ${item.category} ${(item.tags || []).join(' ')}`.toLowerCase();
+        return keywords.some((kw) => text.includes(kw));
+      });
+
+      const targetList = matched.length ? matched : archiveItems.slice(0, 3);
+      const header = matched.length
+        ? `我在深夜知識庫中找到 ${matched.length} 筆與你問題相關的紀錄：
+
+`
+        : `目前知識庫共有 ${archiveItems.length} 筆紀錄，為你列出最新整理的重點：
+
+`;
+
+      const body = targetList
+        .map((it, i) => `${i + 1}. 【${it.title}】(${it.category})
+   摘要：${it.summary}
+   標籤：${(it.tags || []).map((t) => '#' + t).join(' ')}`)
+        .join('
+
+');
+
+      return header + body + '
+
+💡 提示：若要同步至桌面端 Aegis，可前往 CH.02 點擊「匯出 JSON 備份」。';
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION ON BOOT
+    // =========================================================================
+    (function initApp() {
+      updateSfxButtonUI();
+      applyMidnightModeUI();
+      updateHudClockAndSchedule();
+      setInterval(updateHudClockAndSchedule, 30000);
+
+      document.getElementById('poke-count').textContent = String(pokeCounter);
+      const savedAvatar = localStorage.getItem('lilith_custom_avatar');
+      if (savedAvatar) applyAvatarImage(savedAvatar);
+
+      const savedMotion = localStorage.getItem('lilith_avatar_motion') || 'breathe';
+      document.getElementById('avatar-motion-select').value = savedMotion;
+      changeAvatarMotion(savedMotion);
+
+      const savedSpeed = localStorage.getItem('lilith_avatar_speed') || '1';
+      document.getElementById('avatar-speed-range').value = savedSpeed;
+      changeAvatarSpeed(savedSpeed);
+
+      persistArchive();
+      renderArchiveList();
+      appendChatMessage('lilith', '「終端機連線完成！我已經讀取你本地知識庫中的所有研究檔案，隨時可以向我提問或要求生成給 Aegis 的摘要。」');
+    })();
+  </script>
+</body>
+</html>

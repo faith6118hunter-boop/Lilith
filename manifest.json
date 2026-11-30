@@ -1,0 +1,24 @@
+{
+  "name": "LILITH // Midnight Intel & Archive",
+  "short_name": "LILITH",
+  "description": "Persona 4 風格個人知識庫與網頁情報分析 AI 助理（支援離線安裝與一鍵更新）",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#FFE600",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
